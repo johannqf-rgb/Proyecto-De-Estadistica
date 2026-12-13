@@ -1,0 +1,22 @@
+# Python & PyCharm
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.tmp
+*.log
+
+# Node / React / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDEs & Sistema Operativo
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
