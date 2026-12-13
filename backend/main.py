@@ -2,6 +2,27 @@
 
 from __future__ import annotations
 
+import importlib.machinery
+import sys
+import types
+from pathlib import Path
+
+_CURRENT_DIR = Path(__file__).resolve().parent
+if "backend" not in sys.modules:
+    try:
+        import backend  # noqa: F401
+    except ModuleNotFoundError:
+        _pkg = types.ModuleType("backend")
+        _pkg.__path__ = [str(_CURRENT_DIR)]
+        _pkg.__package__ = "backend"
+        _pkg.__spec__ = importlib.machinery.ModuleSpec(
+            name="backend",
+            loader=None,
+            is_package=True,
+        )
+        _pkg.__spec__.submodule_search_locations = [str(_CURRENT_DIR)]
+        sys.modules["backend"] = _pkg
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
