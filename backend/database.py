@@ -9,7 +9,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "estadistica.db"
+_BACKEND_DIR = Path(__file__).resolve().parent
+_CANDIDATE_DB_PATHS = (
+    _BACKEND_DIR / "data" / "estadistica.db",
+    _BACKEND_DIR / "estadistica.db",
+    _BACKEND_DIR.parent / "data" / "estadistica.db",
+)
+DEFAULT_DB_PATH = _CANDIDATE_DB_PATHS[0]
 
 VALID_QUESTION_CODES = {f"p{i}" for i in range(1, 16)}
 
@@ -17,7 +23,12 @@ VALID_QUESTION_CODES = {f"p{i}" for i in range(1, 16)}
 def get_db_path() -> Path:
     """Resolve the SQLite database path, allowing override via ESTADISTICA_DB_PATH."""
     override = os.getenv("ESTADISTICA_DB_PATH")
-    return Path(override) if override else DEFAULT_DB_PATH
+    if override:
+        return Path(override)
+    for candidate in _CANDIDATE_DB_PATHS:
+        if candidate.is_file():
+            return candidate
+    return DEFAULT_DB_PATH
 
 
 @contextmanager
@@ -29,7 +40,11 @@ def get_connection() -> Iterator[sqlite3.Connection]:
             f"No se encontró la base de datos SQLite en {db_path}. "
             "Ejecuta data/importar_datos.py primero."
         )
-    conn = sqlite3.connect(db_path)
+    if os.getenv("VERCEL") or not os.access(db_path.parent, os.W_OK):
+        db_uri = f"{db_path.resolve().as_uri()}?mode=ro&immutable=1"
+        conn = sqlite3.connect(db_uri, uri=True)
+    else:
+        conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     try:
