@@ -32,7 +32,7 @@ Aplicación web interactiva y didáctica (**SQLite + FastAPI + React/Vite**) des
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/<TU_USUARIO>/Proyecto-De-Estadistica.git
+git clone https://github.com/johannqf-rgb/Proyecto-De-Estadistica.git
 cd Proyecto-De-Estadistica
 ```
 
